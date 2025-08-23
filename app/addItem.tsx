@@ -1,4 +1,5 @@
-import { getAuth, onAuthStateChanged, User } from "firebase/auth";
+import { useRouter } from "expo-router";
+import { getAuth, onAuthStateChanged, signOut, User } from "firebase/auth";
 import { addDoc, collection, deleteDoc, doc, getFirestore, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where, } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { Alert, Button, ScrollView, StyleSheet, Text, TextInput, View, } from "react-native";
@@ -13,6 +14,7 @@ export default function AddItemScreen() {
   const [tagsInput, setTagsInput] = useState("");
   const [items, setItems] = useState<any[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const sub = onAuthStateChanged(auth, (user) => {
@@ -36,6 +38,15 @@ export default function AddItemScreen() {
     });
     return () => sub();
   }, []);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.replace("/login");
+    } catch (e: any) {
+      Alert.alert("Error", e.message);
+    }
+  };
 
   const resetForm = () => {
     setItemName("");
@@ -101,9 +112,13 @@ export default function AddItemScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.header}>
-        {editingId ? "Edit Item" : "Add Item"}
-      </Text>
+      <View style={styles.topRow}>
+        <Text style={styles.header}>
+          {editingId ? "Edit Item" : "Add Item"}
+        </Text>
+        <Button title="Logout" color="red" onPress={handleLogout} />
+      </View>
+
       <TextInput
         style={styles.input}
         placeholder="Item Name"
@@ -161,6 +176,11 @@ export default function AddItemScreen() {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, backgroundColor: "white", padding: 20 },
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
   header: { fontSize: 20, fontWeight: "bold", marginVertical: 10 },
   input: {
     borderWidth: 1,
